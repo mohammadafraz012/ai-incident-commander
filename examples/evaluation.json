@@ -1,0 +1,258 @@
+[
+  {
+    "name": "memory versus deployment",
+    "bundle": {
+      "incident_id": "inc-demo-001",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [
+        {
+          "kind": "DEPLOYMENT_CHANGE",
+          "observed_at": "2026-01-01T10:05:00Z"
+        },
+        {
+          "kind": "MEMORY_PRESSURE",
+          "observed_at": "2026-01-01T10:13:00Z"
+        }
+      ],
+      "kube_triage": {
+        "findings": [
+          {
+            "severity": "critical",
+            "resource": "pod/checkout-7d8c:api",
+            "reason": "CrashLoopBackOff",
+            "detail": "Container is waiting.",
+            "next_step": "Inspect previous logs."
+          },
+          {
+            "severity": "warning",
+            "resource": "pod/checkout-7d8c:api",
+            "reason": "OOMKilled",
+            "detail": "Previous termination was OOMKilled."
+          },
+          {
+            "severity": "warning",
+            "resource": "deployment/checkout",
+            "reason": "UnavailableReplicas",
+            "detail": "1/3 desired replicas available."
+          },
+          {
+            "severity": "critical",
+            "resource": "pod/catalog-abcd:api",
+            "reason": "ImagePullBackOff",
+            "detail": "Unrelated service."
+          }
+        ]
+      },
+      "prometheus": {
+        "status": "success",
+        "data": {
+          "alerts": [
+            {
+              "labels": {
+                "alertname": "SLOBurnRatePage",
+                "service": "checkout",
+                "severity": "page"
+              },
+              "state": "firing",
+              "activeAt": "2026-01-01T10:11:00Z"
+            },
+            {
+              "labels": {
+                "alertname": "SLOBurnRatePage",
+                "service": "catalog"
+              },
+              "state": "firing"
+            }
+          ]
+        }
+      }
+    },
+    "expected_top": "memory"
+  },
+  {
+    "name": "dependency timeouts",
+    "bundle": {
+      "incident_id": "inc-eval",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [
+        {
+          "kind": "DB_TIMEOUTS",
+          "observed_at": "2026-01-01T10:14:00Z"
+        },
+        {
+          "kind": "UPSTREAM_ERRORS",
+          "observed_at": "2026-01-01T10:14:00Z"
+        }
+      ],
+      "kube_triage": {
+        "findings": [
+          {
+            "resource": "pod/checkout-demo:api",
+            "reason": "NotReady"
+          }
+        ]
+      }
+    },
+    "expected_top": "dependency"
+  },
+  {
+    "name": "image pull failure",
+    "bundle": {
+      "incident_id": "inc-eval",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [],
+      "kube_triage": {
+        "findings": [
+          {
+            "resource": "pod/checkout-demo:api",
+            "reason": "ImagePullBackOff"
+          },
+          {
+            "resource": "pod/checkout-demo:api",
+            "reason": "UnavailableReplicas"
+          }
+        ]
+      }
+    },
+    "expected_top": "registry"
+  },
+  {
+    "name": "node pressure",
+    "bundle": {
+      "incident_id": "inc-eval",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [
+        {
+          "kind": "NODE_PRESSURE",
+          "observed_at": "2026-01-01T10:14:00Z"
+        }
+      ],
+      "kube_triage": {
+        "findings": [
+          {
+            "resource": "pod/checkout-demo:api",
+            "reason": "Unschedulable"
+          }
+        ]
+      }
+    },
+    "expected_top": "capacity"
+  },
+  {
+    "name": "stalled rollout",
+    "bundle": {
+      "incident_id": "inc-eval",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [
+        {
+          "kind": "DEPLOYMENT_CHANGE",
+          "observed_at": "2026-01-01T10:14:00Z"
+        }
+      ],
+      "kube_triage": {
+        "findings": [
+          {
+            "resource": "pod/checkout-demo:api",
+            "reason": "ProgressDeadlineExceeded"
+          }
+        ]
+      }
+    },
+    "expected_top": "rollout"
+  },
+  {
+    "name": "SLO impact alone",
+    "bundle": {
+      "incident_id": "inc-eval",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [],
+      "kube_triage": {
+        "findings": []
+      },
+      "prometheus": {
+        "status": "success",
+        "data": {
+          "alerts": [
+            {
+              "labels": {
+                "alertname": "SLOBurnRatePage",
+                "service": "checkout",
+                "severity": "page"
+              },
+              "state": "firing",
+              "activeAt": "2026-01-01T10:11:00Z"
+            },
+            {
+              "labels": {
+                "alertname": "SLOBurnRatePage",
+                "service": "catalog"
+              },
+              "state": "firing"
+            }
+          ]
+        }
+      }
+    },
+    "expected_top": null
+  },
+  {
+    "name": "crash loop alone",
+    "bundle": {
+      "incident_id": "inc-eval",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [],
+      "kube_triage": {
+        "findings": [
+          {
+            "resource": "pod/checkout-demo:api",
+            "reason": "CrashLoopBackOff"
+          }
+        ]
+      }
+    },
+    "expected_top": null
+  },
+  {
+    "name": "stale signals",
+    "bundle": {
+      "incident_id": "inc-eval",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [
+        {
+          "kind": "MEMORY_PRESSURE",
+          "observed_at": "2026-01-01T08:00:00Z"
+        }
+      ],
+      "kube_triage": {
+        "findings": []
+      }
+    },
+    "expected_top": null
+  },
+  {
+    "name": "unrelated workload",
+    "bundle": {
+      "incident_id": "inc-eval",
+      "service": "checkout",
+      "observed_at": "2026-01-01T10:15:00Z",
+      "signals": [],
+      "kube_triage": {
+        "findings": [
+          {
+            "resource": "pod/catalog-abcd:api",
+            "reason": "OOMKilled"
+          }
+        ]
+      }
+    },
+    "expected_top": null
+  }
+]

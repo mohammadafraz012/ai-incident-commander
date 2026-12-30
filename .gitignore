@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+report.json
+review.json
+ai-report.json
+bundle.json
+triage.json
+alerts.json
+signals.json
+captures/

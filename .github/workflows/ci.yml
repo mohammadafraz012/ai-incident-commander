@@ -1,0 +1,29 @@
+name: Incident reasoning CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest discover -s tests -v
+      - run: python -m commander evaluate
+      - run: python -m commander analyze --bundle examples/checkout-incident.json --output report.json
+      - run: python -m commander render --report report.json --output incident-brief.md
+      - run: diff -u examples/incident-brief.md incident-brief.md
+      - name: Retain example report
+        if: ${{ matrix.python-version == '3.12' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: example-incident-report
+          path: report.json
+          retention-days: 7
